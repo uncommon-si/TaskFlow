@@ -22,7 +22,7 @@ npm install          # dev tooling only
 npm test             # 57 tests, ~4 s
 ```
 
-Node 20+ is required for the tooling. The app itself needs nothing.
+Node 22.22+ is required for the tooling (jsdom 31 needs it). The app itself needs nothing.
 
 ## Before you write code
 

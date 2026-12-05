@@ -38,7 +38,7 @@ A clean, fast task manager built with **vanilla HTML, CSS and JavaScript**. No f
 
 ### Requirements
 
-None to use the app. To run the tests or linters you need **Node.js 20 or newer**.
+None to use the app. To run the tests or linters you need **Node.js 22.22 or newer** (the test tooling uses jsdom 31, which requires it).
 
 ### 1. Get the code
 
