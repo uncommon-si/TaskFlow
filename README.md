@@ -96,15 +96,16 @@ To reset your data, clear the site's storage in your browser or run `localStorag
 
 ## Deployment
 
-This app is a static site, so GitHub Pages hosts it for free — and it's already wired up:
+This app is a static site, so GitHub Pages hosts it for free — the deploy pipeline is already in the repo:
 
-- Every push to `main` runs [`.github/workflows/pages.yml`](.github/workflows/pages.yml), which publishes the repository root to GitHub Pages
-- You can also trigger it by hand from the **Actions** tab (**Deploy to GitHub Pages → Run workflow**)
-- Live site: **<https://uncommon-si.github.io/TaskFlow/>**
+1. Open **Settings → Pages**
+2. Under **Build and deployment → Source**, choose **GitHub Actions**
 
-Prefer the no-Actions route? Open **Settings → Pages**, choose **Deploy from a branch**, pick `main` and `/ (root)`, then **Save**.
+That's the only switch left to flip. After that, every push to `main` publishes the site through [`.github/workflows/pages.yml`](.github/workflows/pages.yml), and you can re-run it by hand from the **Actions** tab (**Deploy to GitHub Pages → Run workflow**).
 
-Deploying somewhere else (Netlify, Vercel, Cloudflare Pages, any static host) needs no configuration — point it at the repository root.
+Live URL once enabled: **<https://uncommon-si.github.io/TaskFlow/>**
+
+Deploying anywhere else (Netlify, Vercel, Cloudflare Pages, any static host) needs no configuration — point it at the repository root.
 
 ## Browser support
 
