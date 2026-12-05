@@ -2,6 +2,10 @@
 
 **Plan less. Do more.**
 
+[![Live site](https://img.shields.io/badge/live-uncommon--si.github.io%2FTaskFlow-5b5ce6)](https://uncommon-si.github.io/TaskFlow/)
+[![Deploy to GitHub Pages](https://github.com/uncommon-si/TaskFlow/actions/workflows/pages.yml/badge.svg)](https://github.com/uncommon-si/TaskFlow/actions/workflows/pages.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-5b5ce6)](LICENSE)
+
 A clean, fast task manager built with **vanilla HTML, CSS and JavaScript**. No frameworks, no build step, no backend, no accounts — just open it and go. Your tasks live in your browser's `localStorage`.
 
 ![TaskFlow in light mode](screenshots/desktop-light.png)
