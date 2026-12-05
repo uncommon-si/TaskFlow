@@ -1,0 +1,1004 @@
+/* ==========================================================================
+   TaskFlow — style.css
+   ---------------------------------------------------------------------------
+   Contents
+   01. Design tokens
+   02. Theme (dark)
+   03. Base & reset
+   04. Layout & background
+   05. Header
+   06. Board
+   07. Composer
+   08. Buttons
+   09. Stats & progress
+   10. Toolbar / filters
+   11. Task list
+   12. Empty state
+   13. Footer
+   14. Utilities & motion
+   15. Responsive
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   01. Design tokens
+   Every visual decision funnels through these. Dark mode (section 02)
+   only re-points the variables — no component knows which theme is active.
+   -------------------------------------------------------------------------- */
+:root {
+  /* Spacing — 4px base scale */
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+
+  /* Radii */
+  --r-xs: 6px;
+  --r-sm: 9px;
+  --r-md: 13px;
+  --r-lg: 22px;
+  --r-full: 999px;
+
+  /* Type */
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  --fs-2xs: 0.7rem;
+  --fs-xs: 0.78rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-lg: 1.4rem;
+
+  /* Accent ramp */
+  --accent-solid: #5b5ce6;
+  --accent-text: #4c4dcc;
+  --accent-soft: #5b5ce614;
+  --accent-gradient: linear-gradient(135deg, #6a5cf1 0%, #5b8cf5 100%);
+  --check-contrast: #ffffff;
+
+  /* Semantic */
+  --success: #0b7d59;
+  --danger-solid: #e5484d;
+  --danger-text: #c62a30;
+  --danger-soft: #e5484d10;
+
+  /* Surfaces & text */
+  --bg: #f6f7fb;
+  --bg-deep: #eef0f7;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-inset: #f4f5fa;
+  --surface-hover: #f7f8fc;
+  --border: #e8eaf2;
+  --border-strong: #d9dce8;
+  --text: #17181f;
+  --text-muted: #545668;
+  --text-faint: #696b7b;
+  --check-border: #8b8fa1;
+
+  /* Effects */
+  --shadow-card:
+    0 1px 2px rgb(20 22 35 / 0.04),
+    0 8px 24px -12px rgb(20 22 35 / 0.12),
+    0 28px 64px -32px rgb(20 22 35 / 0.18);
+  --shadow-btn:
+    0 1px 2px rgb(20 22 35 / 0.08),
+    0 6px 16px -6px color-mix(in srgb, var(--accent-solid) 55%, transparent);
+  --shadow-sm: 0 1px 2px rgb(20 22 35 / 0.06);
+  --shadow-pop: 0 2px 6px rgb(20 22 35 / 0.06), 0 12px 32px -12px rgb(20 22 35 / 0.16);
+  --focus-ring: 0 0 0 3.5px color-mix(in srgb, var(--accent-text) 75%, transparent);
+  --ring-danger: 0 0 0 3.5px color-mix(in srgb, var(--danger-solid) 22%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   02. Theme — dark
+   Deep near-black canvas, slightly lifted cards, glows instead of shadows,
+   and accent text deliberately lightened to keep WCAG AA contrast.
+   -------------------------------------------------------------------------- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --accent-solid: #6d6ef2;
+  --accent-text: #aeb0ff;
+  --accent-soft: #6d6ef226;
+  --accent-gradient: linear-gradient(135deg, #7468f5 0%, #5f92f7 100%);
+  --check-contrast: #0b0d13;
+
+  --success: #2fbf8f;
+  --danger-solid: #f2555a;
+  --danger-text: #ff8a8f;
+  --danger-soft: #f2555a1a;
+
+  --bg: #0b0d13;
+  --bg-deep: #07080d;
+  --surface: #14161f;
+  --surface-raised: #191c27;
+  --surface-inset: #1b1e2a;
+  --surface-hover: #1d2130;
+  --border: #262a3a;
+  --border-strong: #333850;
+  --text: #eceef6;
+  --text-muted: #9ba0b4;
+  --text-faint: #8b90a6;
+  --check-border: #666c82;
+
+  --shadow-card:
+    0 1px 2px rgb(0 0 0 / 0.35),
+    0 10px 30px -12px rgb(0 0 0 / 0.55),
+    0 40px 90px -40px rgb(0 0 0 / 0.7);
+  --shadow-btn:
+    0 1px 2px rgb(0 0 0 / 0.4),
+    0 8px 20px -8px color-mix(in srgb, var(--accent-solid) 65%, transparent);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-pop: 0 2px 8px rgb(0 0 0 / 0.4), 0 14px 36px -14px rgb(0 0 0 / 0.6);
+  --focus-ring: 0 0 0 3.5px color-mix(in srgb, var(--accent-text) 65%, transparent);
+  --ring-danger: 0 0 0 3.5px color-mix(in srgb, var(--danger-solid) 28%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   03. Base & reset
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--font);
+  font-size: var(--fs-base);
+  line-height: 1.55;
+  color: var(--text);
+  background-color: var(--bg);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+h1, p, ul {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+button, input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent-solid) 24%, transparent);
+}
+
+/* One visible, consistent focus language for the whole app */
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--r-xs);
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.icon--tiny {
+  width: 13px;
+  height: 13px;
+}
+
+/* --------------------------------------------------------------------------
+   04. Layout & ambient background
+   Two soft gradient "auroras" behind the card give the page depth without
+   hurting text contrast. They are pure decoration (pointer-events: none).
+   -------------------------------------------------------------------------- */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(720px 380px at 12% -6%,
+      color-mix(in srgb, #6a5cf1 14%, transparent), transparent 70%),
+    radial-gradient(640px 340px at 92% 4%,
+      color-mix(in srgb, #5b8cf5 11%, transparent), transparent 70%);
+  pointer-events: none;
+}
+
+.app {
+  width: 100%;
+  max-width: 700px;
+  margin: 0 auto;
+  padding: var(--s7) var(--s5) var(--s5);
+}
+
+/* --------------------------------------------------------------------------
+   05. Header
+   -------------------------------------------------------------------------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  margin-bottom: var(--s5);
+  padding-inline: var(--s1);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-width: 0;
+}
+
+.brand__mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  color: #fff;
+  background: var(--accent-gradient);
+  border-radius: 14px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 10px 24px -10px color-mix(in srgb, var(--accent-solid) 70%, transparent);
+  transform: rotate(-3deg);
+  transition: transform 0.25s ease;
+}
+
+.brand:hover .brand__mark {
+  transform: rotate(3deg) scale(1.03);
+}
+
+.brand__mark svg {
+  width: 25px;
+  height: 25px;
+}
+
+.brand__name {
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.brand__tagline {
+  margin-top: 1px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  flex: none;
+  min-height: 42px;
+  padding: 0 var(--s3) 0 var(--s3);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--r-full);
+  box-shadow: var(--shadow-sm);
+  transition:
+    color 0.18s ease,
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    transform 0.12s ease;
+}
+
+.theme-toggle:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+.theme-toggle .icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Show the icon of the mode you'll switch TO */
+.icon--sun { display: none; }
+:root[data-theme="dark"] .icon--moon { display: none; }
+:root[data-theme="dark"] .icon--sun { display: block; }
+
+/* --------------------------------------------------------------------------
+   06. Board
+   -------------------------------------------------------------------------- */
+.board {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-card);
+}
+
+/* hairline highlight along the top edge — subtle premium detail */
+.board::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent,
+    color-mix(in srgb, var(--accent-solid) 35%, transparent), transparent);
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   07. Composer
+   -------------------------------------------------------------------------- */
+.composer {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s2);
+  padding: var(--s4) var(--s4) var(--s3);
+}
+
+.composer__field {
+  flex: 1;
+  min-width: 0;
+}
+
+.composer__control {
+  position: relative;
+}
+
+.composer__lead {
+  position: absolute;
+  top: 50%;
+  left: 0.85rem;
+  width: 19px;
+  height: 19px;
+  color: var(--text-faint);
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition: color 0.15s ease;
+}
+
+.composer__control:focus-within .composer__lead {
+  color: var(--accent-text);
+}
+
+.composer__input {
+  width: 100%;
+  padding: 0.78rem 0.95rem 0.78rem 2.6rem;
+  font-size: var(--fs-base); /* >=16px prevents iOS zoom-on-focus */
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.composer__input::placeholder {
+  color: var(--text-faint);
+}
+
+.composer__input:hover {
+  border-color: var(--border-strong);
+}
+
+.composer__input:focus {
+  outline: none;
+  background: var(--surface);
+  border-color: var(--accent-solid);
+  box-shadow: var(--focus-ring);
+}
+
+/* JS toggles .is-invalid on failed submit */
+.composer__input.is-invalid {
+  border-color: var(--danger-solid);
+  box-shadow: var(--ring-danger);
+}
+
+.composer__error {
+  margin-top: var(--s2);
+  padding-left: var(--s1);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--danger-text);
+  animation: fade-slide-in 0.18s ease;
+}
+
+/* --------------------------------------------------------------------------
+   08. Buttons
+   -------------------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: 48px;
+  padding: 0 1.15rem;
+  font-weight: 650;
+  font-size: var(--fs-sm);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  border-radius: var(--r-md);
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.12s ease;
+}
+
+.btn:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+.btn--primary {
+  color: #fff;
+  background: var(--accent-gradient);
+  box-shadow: var(--shadow-btn);
+}
+
+.btn--primary:hover {
+  box-shadow:
+    0 2px 4px rgb(20 22 35 / 0.08),
+    0 12px 26px -8px color-mix(in srgb, var(--accent-solid) 70%, transparent);
+  transform: translateY(-1px);
+}
+
+.btn--ghost {
+  min-height: 38px;
+  padding: 0 var(--s3);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+  border-radius: var(--r-sm);
+}
+
+.btn--ghost:not(:disabled):hover {
+  color: var(--danger-text);
+  background: var(--danger-soft);
+}
+
+.btn--ghost:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* --------------------------------------------------------------------------
+   09. Stats
+   Two numeric "chips" plus a progress meter. Labels sit above values for a
+   dashboard-like reading rhythm.
+   -------------------------------------------------------------------------- */
+.stats {
+  display: grid;
+  grid-template-columns: minmax(96px, auto) minmax(96px, auto) 1fr;
+  align-items: center;
+  gap: var(--s4);
+  margin: 0 var(--s4);
+  padding: var(--s3) var(--s3) var(--s3) var(--s4);
+  background:
+    linear-gradient(180deg, var(--surface-inset), var(--surface));
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+
+.stat {
+  display: grid;
+  gap: 0;
+  padding-right: var(--s3);
+  border-right: 1px solid var(--border);
+}
+
+.stat__label {
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.stat__value {
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat__value--done {
+  color: var(--success);
+}
+
+.progress {
+  display: grid;
+  gap: var(--s1);
+  min-width: 0;
+  padding-inline: var(--s2);
+}
+
+.progress__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+
+.progress__title {
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.progress__label {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress__track {
+  height: 7px;
+  overflow: hidden;
+  background: var(--bg-deep);
+  border-radius: var(--r-full);
+  box-shadow: inset 0 1px 2px rgb(20 22 35 / 0.08);
+}
+
+.progress__fill {
+  width: 0%;
+  height: 100%;
+  background: var(--accent-gradient);
+  border-radius: inherit;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent-solid) 55%, transparent);
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* --------------------------------------------------------------------------
+   10. Toolbar & segmented filter
+   -------------------------------------------------------------------------- */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s3) var(--s4) var(--s3);
+}
+
+.segmented {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--r-full);
+}
+
+.segmented__btn {
+  min-height: 34px;
+  padding: 0 0.85rem;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+  border-radius: var(--r-full);
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.segmented__btn:hover {
+  color: var(--text);
+}
+
+.segmented__btn[aria-pressed="true"] {
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--accent-solid) 55%, transparent),
+    var(--shadow-sm);
+}
+
+/* --------------------------------------------------------------------------
+   11. Task list
+   -------------------------------------------------------------------------- */
+.task-list {
+  display: grid;
+  border-top: 1px solid var(--border);
+}
+
+.task {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: 0.8rem var(--s4);
+  border-bottom: 1px solid var(--border);
+  animation: fade-slide-in 0.18s ease;
+  transition: background-color 0.14s ease;
+}
+
+.task:last-child {
+  border-bottom: 0;
+}
+
+.task:hover {
+  background: var(--surface-hover);
+}
+
+/* Round check control — fills with a pop when completed */
+.task__check {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 27px;
+  height: 27px;
+  color: transparent;
+  background: transparent;
+  border: 2px solid var(--check-border);
+  border-radius: 50%;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    transform 0.12s ease;
+}
+
+/* Invisible 45px hit area around the 27px circle (WCAG 2.5.8 target size) —
+   the visual stays compact, the touch/click target gets reliable. */
+.task__check::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+}
+
+.task__check:hover {
+  border-color: var(--accent-solid);
+  background: var(--accent-soft);
+}
+
+.task__check:active {
+  transform: scale(0.9);
+}
+
+.task__check .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.task.is-completed .task__check {
+  color: var(--check-contrast);
+  background: var(--accent-gradient);
+  border-color: transparent;
+  box-shadow: 0 3px 8px -2px color-mix(in srgb, var(--accent-solid) 60%, transparent);
+  animation: check-pop 0.22s ease;
+}
+
+.task__text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere; /* protects the layout from long unbroken strings */
+  cursor: default;
+  transition: color 0.16s ease, opacity 0.16s ease;
+}
+
+.task.is-completed .task__text {
+  color: var(--text-faint);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: color-mix(in srgb, var(--text-faint) 70%, transparent);
+}
+
+/* Row actions: hover-reveal on pointer devices, always visible on touch */
+.task__actions {
+  display: flex;
+  gap: 2px;
+  flex: none;
+}
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--text-faint);
+  border-radius: var(--r-sm);
+  transition:
+    color 0.14s ease,
+    background-color 0.14s ease,
+    opacity 0.18s ease,
+    transform 0.12s ease;
+}
+
+.icon-btn:hover {
+  color: var(--text);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-pop);
+}
+
+.icon-btn:active {
+  transform: scale(0.92);
+}
+
+.icon-btn--danger:hover {
+  color: var(--danger-text);
+  background: var(--danger-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .task__actions .icon-btn { opacity: 0; }
+  .task:hover .icon-btn,
+  .task:focus-within .icon-btn { opacity: 1; }
+}
+
+/* Inline edit input (created by JS — class name is a JS contract) */
+.task.is-editing .task__text {
+  display: none;
+}
+
+.task__edit-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.35rem 0.65rem;
+  font-size: var(--fs-base);
+  background: var(--surface-inset);
+  border: 1px solid var(--accent-solid);
+  border-radius: var(--r-sm);
+  box-shadow: var(--focus-ring);
+}
+
+.task__edit-input:focus {
+  outline: none;
+}
+
+/* --------------------------------------------------------------------------
+   12. Empty state
+   -------------------------------------------------------------------------- */
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--s2);
+  padding: var(--s6) var(--s4) var(--s7);
+  color: var(--text-faint);
+  text-align: center;
+  border-top: 1px solid var(--border);
+}
+
+/* display:grid above beats the UA [hidden] rule — restore hiding */
+.empty[hidden] {
+  display: none;
+}
+
+.empty__art {
+  width: 150px;
+  margin-bottom: var(--s2);
+  filter: drop-shadow(0 12px 24px color-mix(in srgb, var(--accent-solid) 18%, transparent));
+}
+
+.empty__title {
+  font-size: 1.08rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.empty__hint {
+  max-width: 36ch;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   13. Footer
+   -------------------------------------------------------------------------- */
+.board__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s3) var(--s4);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  background: var(--surface-inset);
+  border-top: 1px solid var(--border);
+}
+
+.board__footer #items-left {
+  font-weight: 600;
+}
+
+.board__saved {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+}
+
+.footnote {
+  margin-top: var(--s4);
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+  text-align: center;
+  letter-spacing: 0.01em;
+}
+
+/* --------------------------------------------------------------------------
+   14. Utilities & motion
+   -------------------------------------------------------------------------- */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes fade-slide-in {
+  from { opacity: 0; transform: translateY(-5px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes check-pop {
+  0%   { transform: scale(0.72); }
+  60%  { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   15. Responsive
+   -------------------------------------------------------------------------- */
+/* Phones */
+@media (max-width: 559px) {
+  .app {
+    padding: var(--s4) var(--s3) var(--s4);
+  }
+
+  .brand__tagline {
+    display: none;
+  }
+
+  .brand__mark {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+
+  .brand__name {
+    font-size: 1.25rem;
+  }
+
+  /* Icon-only theme toggle */
+  .theme-toggle {
+    width: 42px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .theme-toggle__text {
+    display: none;
+  }
+
+  /* Stacked composer with full-width CTA */
+  .composer {
+    flex-direction: column;
+    padding: var(--s3);
+  }
+
+  .composer .btn--primary {
+    width: 100%;
+  }
+
+  /* Stats: two chips side by side, progress spans the row below */
+  .stats {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s3);
+    margin-inline: var(--s3);
+    padding: var(--s3);
+  }
+
+  .stat {
+    padding-right: 0;
+    border-right: 0;
+  }
+
+  .stat + .stat {
+    padding-left: var(--s3);
+    border-left: 1px solid var(--border);
+  }
+
+  .progress {
+    grid-column: 1 / -1;
+    padding-inline: 0;
+    padding-top: var(--s2);
+    border-top: 1px solid var(--border);
+  }
+
+  /* Filters stretch, clear button wraps to its own line, right-aligned */
+  .toolbar {
+    flex-wrap: wrap;
+    padding-inline: var(--s3);
+  }
+
+  .segmented {
+    flex: 1;
+  }
+
+  .segmented__btn {
+    flex: 1;
+    padding: 0 var(--s2);
+  }
+
+  #clear-completed {
+    margin-left: auto;
+  }
+
+  .task,
+  .empty,
+  .board__footer {
+    padding-inline: var(--s3);
+  }
+
+  .task {
+    padding-block: 0.7rem;
+  }
+
+  /* No hover on touch — keep row actions permanently visible */
+  .icon-btn {
+    opacity: 1 !important;
+  }
+
+  .empty {
+    padding-bottom: var(--s6);
+  }
+
+  .empty__art {
+    width: 124px;
+  }
+}
+
+/* Tablets & up: a touch more breathing room */
+@media (min-width: 560px) {
+  .app {
+    max-width: 720px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .app {
+    padding-top: 4.5rem;
+  }
+}
