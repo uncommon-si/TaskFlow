@@ -1,0 +1,4 @@
+node_modules/
+coverage/
+screenshots/
+package-lock.json
