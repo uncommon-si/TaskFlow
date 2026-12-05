@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TaskFlow — a clean, fast task manager. Your tasks are saved in this browser." />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f7fb" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0d13" />
+  <title>TaskFlow — Mini Task Manager</title>
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <meta property="og:title" content="TaskFlow — a small, fast task manager" />
+  <meta property="og:description" content="Vanilla HTML/CSS/JS task manager. No accounts, no backend — your tasks stay in your browser." />
+  <meta property="og:type" content="website" />
+
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Apply the saved theme before first paint to avoid a light-mode flash. -->
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("taskflow.theme");
+      var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      if (savedTheme === "dark" || (savedTheme !== "light" && prefersDark)) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    } catch (e) {
+      /* localStorage unavailable — fall back to the default light theme */
+    }
+  </script>
+
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <div class="app">
+
+    <!-- ================= Header ================= -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M7 12.5 10.2 15.5 17 8.5" stroke="currentColor" stroke-width="2.6"
+                  stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <div class="brand__text">
+          <h1 class="brand__name">TaskFlow</h1>
+          <p class="brand__tagline">Plan less. Do more.</p>
+        </div>
+      </div>
+
+      <button type="button" id="theme-toggle" class="theme-toggle"
+              aria-label="Switch to dark mode" aria-pressed="false">
+        <svg class="icon icon--moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.2 14.3A8.1 8.1 0 0 1 9.7 3.8 8.4 8.4 0 1 0 20.2 14.3Z"
+                fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+        </svg>
+        <svg class="icon icon--sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8" />
+          <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"
+                fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span class="theme-toggle__text" id="theme-toggle-text">Dark mode</span>
+      </button>
+    </header>
+
+    <main>
+      <section class="board" aria-label="Task board">
+
+        <!-- ================= Composer ================= -->
+        <form id="task-form" class="composer" novalidate>
+          <div class="composer__field">
+            <div class="composer__control">
+              <svg class="composer__lead" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.7" />
+                <path d="M12 8.4v7.2M8.4 12h7.2" fill="none" stroke="currentColor"
+                      stroke-width="1.7" stroke-linecap="round" />
+              </svg>
+              <label for="task-input" class="visually-hidden">New task</label>
+              <input
+                id="task-input"
+                class="composer__input"
+                type="text"
+                placeholder="Add a task — e.g. Review the project brief"
+                maxlength="120"
+                autocomplete="off"
+                autocapitalize="sentences"
+                enterkeyhint="done"
+                aria-describedby="input-error"
+              />
+            </div>
+            <p id="input-error" class="composer__error" role="alert" hidden></p>
+          </div>
+          <button type="submit" class="btn btn--primary">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor"
+                    stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+            <span>Add task</span>
+          </button>
+        </form>
+
+        <!-- ================= Stats ================= -->
+        <div class="stats">
+          <div class="stat">
+            <span class="stat__label">Total tasks</span>
+            <span class="stat__value" id="stat-total">0</span>
+          </div>
+          <div class="stat">
+            <span class="stat__label">Completed</span>
+            <span class="stat__value stat__value--done" id="stat-completed">0</span>
+          </div>
+          <div class="progress">
+            <div class="progress__head">
+              <span class="progress__title">Progress</span>
+              <span class="progress__label" id="progress-label">0% done</span>
+            </div>
+            <div class="progress__track" id="progress-track" role="progressbar"
+                 aria-label="Tasks completed" aria-valuemin="0" aria-valuemax="100"
+                 aria-valuenow="0" aria-valuetext="0 of 0 tasks completed">
+              <div class="progress__fill" id="progress-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= Toolbar ================= -->
+        <div class="toolbar">
+          <div class="segmented" role="group" aria-label="Filter tasks">
+            <button type="button" class="segmented__btn" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="segmented__btn" data-filter="pending" aria-pressed="false">Pending</button>
+            <button type="button" class="segmented__btn" data-filter="completed" aria-pressed="false">Completed</button>
+          </div>
+          <button type="button" id="clear-completed" class="btn btn--ghost" disabled>
+            Clear completed
+          </button>
+        </div>
+
+        <!-- ================= Task list ================= -->
+        <ul id="task-list" class="task-list" aria-label="Task list" tabindex="-1"></ul>
+
+        <!-- ================= Empty state ================= -->
+        <div id="empty-state" class="empty">
+          <svg class="empty__art" viewBox="0 0 160 120" aria-hidden="true">
+            <!-- back card -->
+            <rect x="34" y="18" width="84" height="62" rx="12"
+                  fill="currentColor" opacity=".08" />
+            <!-- front card -->
+            <rect x="42" y="26" width="84" height="62" rx="12"
+                  fill="var(--surface)" stroke="currentColor" stroke-width="2.2" opacity=".9" />
+            <path d="M58 46h38M58 58h48M58 70h28" stroke="currentColor"
+                  stroke-width="2.2" stroke-linecap="round" opacity=".35" />
+            <!-- accent check bubble -->
+            <circle cx="122" cy="34" r="16" fill="var(--accent-solid)" />
+            <path d="M115 34.2 119.4 38.8 129 28.4" fill="none" stroke="var(--check-contrast)"
+                  stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <p id="empty-title" class="empty__title">No tasks yet</p>
+          <p id="empty-hint" class="empty__hint">Add your first task above — start with something small and specific.</p>
+        </div>
+
+        <!-- ================= Footer ================= -->
+        <footer class="board__footer">
+          <span id="items-left">0 pending tasks</span>
+          <span class="board__saved">
+            <svg class="icon icon--tiny" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 10V8a5 5 0 0 1 10 0v2m-9 0h8a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2Z"
+                    fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+            </svg>
+            <span id="save-status">Saved in this browser</span>
+          </span>
+        </footer>
+
+      </section>
+
+      <p class="footnote">Tip: double-click a task to edit it. All data stays on your device.</p>
+    </main>
+  </div>
+
+  <!-- ================= Task row template ================= -->
+  <template id="task-template">
+    <li class="task" data-id="">
+      <button type="button" class="task__check" data-action="toggle" aria-label="Mark task complete">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5.5 12.4 10.2 17 18.6 7.6" fill="none" stroke="currentColor"
+                stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+
+      <span class="task__text" title="Double-click to edit"></span>
+
+      <div class="task__actions">
+        <button type="button" class="icon-btn" data-action="edit" aria-label="Edit task">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 20h4.2L19.4 8.8a2.1 2.1 0 0 0-3-3L5.2 17 4 20Z" fill="none"
+                  stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button type="button" class="icon-btn icon-btn--danger" data-action="delete" aria-label="Delete task">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 7h14M10 7V5.4A1.4 1.4 0 0 1 11.4 4h1.2A1.4 1.4 0 0 1 14 5.4V7m-7 0 .8 12a1.6 1.6 0 0 0 1.6 1.5h5.2a1.6 1.6 0 0 0 1.6-1.5L17 7"
+                  fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+    </li>
+  </template>
+
+  <!-- Screen-reader announcements -->
+  <div id="announcer" class="visually-hidden" aria-live="polite" role="status"></div>
+</body>
+</html>
