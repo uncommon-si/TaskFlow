@@ -42,8 +42,9 @@
   --r-full: 999px;
 
   /* Type */
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
-    Arial, sans-serif;
+  --font:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
   --fs-2xs: 0.7rem;
   --fs-xs: 0.78rem;
   --fs-sm: 0.875rem;
@@ -79,16 +80,18 @@
 
   /* Effects */
   --shadow-card:
-    0 1px 2px rgb(20 22 35 / 0.04),
-    0 8px 24px -12px rgb(20 22 35 / 0.12),
+    0 1px 2px rgb(20 22 35 / 0.04), 0 8px 24px -12px rgb(20 22 35 / 0.12),
     0 28px 64px -32px rgb(20 22 35 / 0.18);
   --shadow-btn:
     0 1px 2px rgb(20 22 35 / 0.08),
     0 6px 16px -6px color-mix(in srgb, var(--accent-solid) 55%, transparent);
   --shadow-sm: 0 1px 2px rgb(20 22 35 / 0.06);
-  --shadow-pop: 0 2px 6px rgb(20 22 35 / 0.06), 0 12px 32px -12px rgb(20 22 35 / 0.16);
-  --focus-ring: 0 0 0 3.5px color-mix(in srgb, var(--accent-text) 75%, transparent);
-  --ring-danger: 0 0 0 3.5px color-mix(in srgb, var(--danger-solid) 22%, transparent);
+  --shadow-pop:
+    0 2px 6px rgb(20 22 35 / 0.06), 0 12px 32px -12px rgb(20 22 35 / 0.16);
+  --focus-ring: 0 0 0 3.5px
+    color-mix(in srgb, var(--accent-text) 75%, transparent);
+  --ring-danger: 0 0 0 3.5px
+    color-mix(in srgb, var(--danger-solid) 22%, transparent);
 }
 
 /* --------------------------------------------------------------------------
@@ -124,16 +127,17 @@
   --check-border: #666c82;
 
   --shadow-card:
-    0 1px 2px rgb(0 0 0 / 0.35),
-    0 10px 30px -12px rgb(0 0 0 / 0.55),
+    0 1px 2px rgb(0 0 0 / 0.35), 0 10px 30px -12px rgb(0 0 0 / 0.55),
     0 40px 90px -40px rgb(0 0 0 / 0.7);
   --shadow-btn:
     0 1px 2px rgb(0 0 0 / 0.4),
     0 8px 20px -8px color-mix(in srgb, var(--accent-solid) 65%, transparent);
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-pop: 0 2px 8px rgb(0 0 0 / 0.4), 0 14px 36px -14px rgb(0 0 0 / 0.6);
-  --focus-ring: 0 0 0 3.5px color-mix(in srgb, var(--accent-text) 65%, transparent);
-  --ring-danger: 0 0 0 3.5px color-mix(in srgb, var(--danger-solid) 28%, transparent);
+  --focus-ring: 0 0 0 3.5px
+    color-mix(in srgb, var(--accent-text) 65%, transparent);
+  --ring-danger: 0 0 0 3.5px
+    color-mix(in srgb, var(--danger-solid) 28%, transparent);
 }
 
 /* --------------------------------------------------------------------------
@@ -157,10 +161,14 @@ body {
   line-height: 1.55;
   color: var(--text);
   background-color: var(--bg);
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
 }
 
-h1, p, ul {
+h1,
+p,
+ul {
   margin: 0;
 }
 
@@ -169,7 +177,8 @@ ul {
   list-style: none;
 }
 
-button, input {
+button,
+input {
   font: inherit;
   color: inherit;
 }
@@ -214,10 +223,16 @@ body::before {
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(720px 380px at 12% -6%,
-      color-mix(in srgb, #6a5cf1 14%, transparent), transparent 70%),
-    radial-gradient(640px 340px at 92% 4%,
-      color-mix(in srgb, #5b8cf5 11%, transparent), transparent 70%);
+    radial-gradient(
+      720px 380px at 12% -6%,
+      color-mix(in srgb, #6a5cf1 14%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      640px 340px at 92% 4%,
+      color-mix(in srgb, #5b8cf5 11%, transparent),
+      transparent 70%
+    );
   pointer-events: none;
 }
 
@@ -319,9 +334,15 @@ body::before {
 }
 
 /* Show the icon of the mode you'll switch TO */
-.icon--sun { display: none; }
-:root[data-theme="dark"] .icon--moon { display: none; }
-:root[data-theme="dark"] .icon--sun { display: block; }
+.icon--sun {
+  display: none;
+}
+:root[data-theme="dark"] .icon--moon {
+  display: none;
+}
+:root[data-theme="dark"] .icon--sun {
+  display: block;
+}
 
 /* --------------------------------------------------------------------------
    06. Board
@@ -341,8 +362,12 @@ body::before {
   position: absolute;
   inset: 0 0 auto;
   height: 1px;
-  background: linear-gradient(90deg, transparent,
-    color-mix(in srgb, var(--accent-solid) 35%, transparent), transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--accent-solid) 35%, transparent),
+    transparent
+  );
   pointer-events: none;
 }
 
@@ -494,8 +519,7 @@ body::before {
   gap: var(--s4);
   margin: 0 var(--s4);
   padding: var(--s3) var(--s3) var(--s3) var(--s4);
-  background:
-    linear-gradient(180deg, var(--surface-inset), var(--surface));
+  background: linear-gradient(180deg, var(--surface-inset), var(--surface));
   border: 1px solid var(--border);
   border-radius: var(--r-md);
 }
@@ -600,7 +624,10 @@ body::before {
   font-weight: 600;
   color: var(--text-muted);
   border-radius: var(--r-full);
-  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.16s ease;
 }
 
 .segmented__btn:hover {
@@ -688,7 +715,8 @@ body::before {
   color: var(--check-contrast);
   background: var(--accent-gradient);
   border-color: transparent;
-  box-shadow: 0 3px 8px -2px color-mix(in srgb, var(--accent-solid) 60%, transparent);
+  box-shadow: 0 3px 8px -2px
+    color-mix(in srgb, var(--accent-solid) 60%, transparent);
   animation: check-pop 0.22s ease;
 }
 
@@ -697,7 +725,9 @@ body::before {
   min-width: 0;
   overflow-wrap: anywhere; /* protects the layout from long unbroken strings */
   cursor: default;
-  transition: color 0.16s ease, opacity 0.16s ease;
+  transition:
+    color 0.16s ease,
+    opacity 0.16s ease;
 }
 
 .task.is-completed .task__text {
@@ -744,9 +774,13 @@ body::before {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .task__actions .icon-btn { opacity: 0; }
+  .task__actions .icon-btn {
+    opacity: 0;
+  }
   .task:hover .icon-btn,
-  .task:focus-within .icon-btn { opacity: 1; }
+  .task:focus-within .icon-btn {
+    opacity: 1;
+  }
 }
 
 /* Inline edit input (created by JS — class name is a JS contract) */
@@ -790,7 +824,9 @@ body::before {
 .empty__art {
   width: 150px;
   margin-bottom: var(--s2);
-  filter: drop-shadow(0 12px 24px color-mix(in srgb, var(--accent-solid) 18%, transparent));
+  filter: drop-shadow(
+    0 12px 24px color-mix(in srgb, var(--accent-solid) 18%, transparent)
+  );
 }
 
 .empty__title {
@@ -858,14 +894,26 @@ body::before {
 }
 
 @keyframes fade-slide-in {
-  from { opacity: 0; transform: translateY(-5px); }
-  to   { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @keyframes check-pop {
-  0%   { transform: scale(0.72); }
-  60%  { transform: scale(1.12); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(0.72);
+  }
+  60% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

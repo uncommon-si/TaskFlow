@@ -41,7 +41,9 @@
   const progressFill = $("progress-fill");
   const progressLabel = $("progress-label");
 
-  const filterButtons = Array.from(document.querySelectorAll(".segmented__btn"));
+  const filterButtons = Array.from(
+    document.querySelectorAll(".segmented__btn")
+  );
   const clearButton = $("clear-completed");
   const itemsLeft = $("items-left");
   const saveStatus = $("save-status");
@@ -84,7 +86,7 @@
   function read(key) {
     try {
       return localStorage.getItem(key);
-    } catch (error) {
+    } catch {
       return null;
     }
   }
@@ -93,7 +95,7 @@
     try {
       localStorage.setItem(key, value);
       return true;
-    } catch (error) {
+    } catch {
       return false;
     }
   }
@@ -123,7 +125,7 @@
       localStorage.setItem(probe, "1");
       localStorage.removeItem(probe);
       canPersist = true;
-    } catch (error) {
+    } catch {
       canPersist = false;
     }
     return canPersist;
@@ -136,7 +138,7 @@
     let parsed;
     try {
       parsed = JSON.parse(raw);
-    } catch (error) {
+    } catch {
       return [];
     }
 
@@ -144,8 +146,8 @@
     const candidate = Array.isArray(parsed)
       ? parsed
       : parsed && Array.isArray(parsed.tasks)
-      ? parsed.tasks
-      : [];
+        ? parsed.tasks
+        : [];
 
     const seen = new Set();
     const result = [];
@@ -161,10 +163,9 @@
   function sanitizeTask(rawTask, seen) {
     if (!rawTask || typeof rawTask !== "object") return null;
 
+    // Same normalisation as user input: trim, collapse runs of spaces, cap.
     const text =
-      typeof rawTask.text === "string"
-        ? rawTask.text.trim().slice(0, MAX_LENGTH)
-        : "";
+      typeof rawTask.text === "string" ? normalize(rawTask.text) : "";
     if (!text) return null;
 
     let id =
@@ -201,7 +202,12 @@
     if (window.crypto && typeof window.crypto.randomUUID === "function") {
       return window.crypto.randomUUID();
     }
-    return "t-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+    return (
+      "t-" +
+      Date.now().toString(36) +
+      "-" +
+      Math.random().toString(36).slice(2, 8)
+    );
   }
 
   function normalize(text) {
@@ -240,7 +246,12 @@
     progressTrack.setAttribute("aria-valuenow", String(percent));
     progressTrack.setAttribute(
       "aria-valuetext",
-      completed + " of " + total + " " + plural(total, "task", "tasks") + " completed"
+      completed +
+        " of " +
+        total +
+        " " +
+        plural(total, "task", "tasks") +
+        " completed"
     );
 
     itemsLeft.textContent =
@@ -256,7 +267,11 @@
 
   function renderFilters(total, pending, completed) {
     const counts = { all: total, pending: pending, completed: completed };
-    const labels = { all: "all tasks", pending: "pending", completed: "completed" };
+    const labels = {
+      all: "all tasks",
+      pending: "pending",
+      completed: "completed",
+    };
 
     for (const button of filterButtons) {
       const key = button.dataset.filter;
@@ -375,7 +390,12 @@
 
     tasks = tasks.filter((task) => !task.completed);
     render();
-    announce(completed + " completed " + plural(completed, "task", "tasks") + " cleared");
+    announce(
+      completed +
+        " completed " +
+        plural(completed, "task", "tasks") +
+        " cleared"
+    );
   }
 
   function findTask(id) {
@@ -412,7 +432,7 @@
     }
 
     const task = findTask(id);
-    const row = list.querySelector('.task[data-id="' + cssEscape(id) + '"]');
+    const row = findRow(id);
     if (!task || !row) return;
 
     const field = document.createElement("input");
@@ -478,21 +498,23 @@
     if (returnFocus) focusRow(id);
   }
 
+  /* Look rows up by walking the list: no selector strings, no escaping, and a
+     task id can never be reinterpreted as CSS. */
+  function findRow(id) {
+    for (const row of list.children) {
+      if (row.dataset.id === id) return row;
+    }
+    return null;
+  }
+
   function focusRow(id) {
-    const row = list.querySelector('.task[data-id="' + cssEscape(id) + '"]');
+    const row = findRow(id);
     if (!row) {
       list.focus();
       return;
     }
     const target = row.querySelector('[data-action="edit"]');
     if (target) target.focus();
-  }
-
-  function cssEscape(value) {
-    if (window.CSS && typeof window.CSS.escape === "function") {
-      return window.CSS.escape(value);
-    }
-    return String(value).replace(/["\\]/g, "\\$&");
   }
 
   /* -------------------------------------------------------------------------
@@ -592,14 +614,15 @@
   function initTheme() {
     const stored = read(THEME_KEY);
     const systemDark =
-      window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches;
 
     const initial =
       stored === "dark" || stored === "light"
         ? stored
         : systemDark
-        ? "dark"
-        : "light";
+          ? "dark"
+          : "light";
 
     applyTheme(initial, false);
   }

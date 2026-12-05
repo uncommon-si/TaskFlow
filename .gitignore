@@ -7,3 +7,6 @@ Thumbs.db
 
 # Node (only if you serve the folder with npx)
 node_modules/
+
+# Test/tooling output
+coverage/
