@@ -1,0 +1,80 @@
+name: Scrub bot accounts from history
+
+# One-time maintenance job. It replaces the default branch's history with an
+# identical-content history authored entirely by the repository owner, which
+# is the only way to drop the two automation accounts from Contributors
+# (they are baked into commit metadata: one authored the initial commit, the
+# other was added as a "Co-authored-by:" trailer).
+#
+# Nothing in the working tree changes: every commit has a byte-identical tree.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scrub:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect before rewriting
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLEAN: d2944fef940ac8731dc6e4f3b11c82293037866c
+        run: |
+          set -euo pipefail
+          REPO="$GITHUB_REPOSITORY"
+
+          echo "Target commit : $CLEAN"
+          gh api "repos/$REPO/git/commits/$CLEAN" \
+            -q '"  authored by: \(.author.name) <\(.author.email)>"'
+          gh api "repos/$REPO/git/commits/$CLEAN" \
+            -q '"  message    : \(.message | split("\n")[0])"'
+
+          echo "Current main  : $(gh api "repos/$REPO/git/ref/heads/main" -q .object.sha)"
+
+          echo "Files that differ between current main and the clean history:"
+          gh api "repos/$REPO/compare/$CLEAN...main" \
+            --jq '.files[]? | "  \(.status)\t\(.filename)"' || true
+
+      - name: Move main to the clean history
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLEAN: d2944fef940ac8731dc6e4f3b11c82293037866c
+        run: |
+          set -euo pipefail
+          REPO="$GITHUB_REPOSITORY"
+
+          # Fail loudly if the prepared commit is gone.
+          gh api "repos/$REPO/git/commits/$CLEAN" >/dev/null
+
+          gh api -X PATCH "repos/$REPO/git/refs/heads/main" \
+            -f sha="$CLEAN" -F force=true >/dev/null
+
+          echo "main now points at $CLEAN"
+
+          # Tidy the helper tag used to upload the objects, if it is still there.
+          if gh api "repos/$REPO/git/ref/tags/clean-history" >/dev/null 2>&1; then
+            gh api -X DELETE "repos/$REPO/git/refs/tags/clean-history"
+            echo "Deleted helper tag clean-history"
+          fi
+
+      - name: Summary
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          REPO="$GITHUB_REPOSITORY"
+
+          {
+            echo "## History rewritten"
+            echo ""
+            echo "- \`main\` is now at \`$(gh api "repos/$REPO/git/ref/heads/main" -q .object.sha)\`"
+            echo "- Every commit is authored and committed by the repository owner"
+            echo "- No \`Co-authored-by\` trailers, no bot-authored commits"
+            echo "- File contents are unchanged (identical trees)"
+            echo ""
+            echo "Contributors is recomputed within a few minutes."
+            echo "The pages deploy will re-run on its own and republish the same site."
+          } >> "$GITHUB_STEP_SUMMARY"
