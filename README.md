@@ -94,14 +94,17 @@ Every read and write is wrapped in guards: corrupted or hand-edited data is vali
 
 To reset your data, clear the site's storage in your browser or run `localStorage.clear()` in the console.
 
-## Deploy to GitHub Pages
+## Deployment
 
-This app is a static site, so GitHub Pages can host it for free:
+This app is a static site, so GitHub Pages hosts it for free — and it's already wired up:
 
-1. Push this repository to GitHub
-2. Open **Settings → Pages**
-3. Under **Build and deployment**, choose **Deploy from a branch**, select `main` and the `/ (root)` folder, then **Save**
-4. Wait a minute — your app will be live at `https://<your-username>.github.io/<repo-name>/`
+- Every push to `main` runs [`.github/workflows/pages.yml`](.github/workflows/pages.yml), which publishes the repository root to GitHub Pages
+- You can also trigger it by hand from the **Actions** tab (**Deploy to GitHub Pages → Run workflow**)
+- Live site: **<https://uncommon-si.github.io/TaskFlow/>**
+
+Prefer the no-Actions route? Open **Settings → Pages**, choose **Deploy from a branch**, pick `main` and `/ (root)`, then **Save**.
+
+Deploying somewhere else (Netlify, Vercel, Cloudflare Pages, any static host) needs no configuration — point it at the repository root.
 
 ## Browser support
 
